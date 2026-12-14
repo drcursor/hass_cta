@@ -2,6 +2,10 @@
 
 Home Assistant custom integration for **CTA AG heat pumps** over local **Modbus TCP**, configured entirely through the Home Assistant GUI (no `configuration.yaml` editing required).
 
+<!-- ha-marketplace:exclude-start -->
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=drcursor&repository=hass_cta&category=integration)
+<!-- ha-marketplace:exclude-end -->
+
 ## Features
 
 - **GUI setup & reconfiguration:** Configure host/IP, port (`502`), Modbus unit/slave ID (`1`), and polling options directly in **Settings → Devices & services**.
@@ -17,19 +21,23 @@ Home Assistant custom integration for **CTA AG heat pumps** over local **Modbus 
   - `button`: **Hot water push** (triggers one-time immediate DHW `Push` by writing `3` to `1013`).
   - Actions `hass_cta.read_register` and `hass_cta.write_register` for reading or writing additional holding/input registers from automations or Developer Tools.
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
-### HACS (Custom Repository)
+### Home Assistant Marketplace / HACS (Custom Repository)
 
-1. Open **HACS → Integrations → ⋮ → Custom repositories**.
+1. Click the **Open repository in Marketplace** badge above, or open **Marketplace / HACS → ⋮ → Custom repositories**.
 2. Add `https://github.com/drcursor/hass_cta` with category **Integration**.
 3. Install **CTA Heat Pump** and restart Home Assistant.
 
 ### Manual
 
 Copy `custom_components/hass_cta` into `<config>/custom_components/hass_cta` and restart Home Assistant.
+<!-- ha-marketplace:exclude-end -->
 
 ## Configuration (GUI)
+
+[![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=hass_cta)
 
 1. Go to **Settings → Devices & services → Add integration → CTA Heat Pump**.
 2. Enter your heat pump's **IP address / hostname**, **Modbus TCP port** (`502`), and **Slave / unit ID** (`1`).
