@@ -1,6 +1,7 @@
 {
   "domain": "hass_cta",
   "name": "CTA Heat Pump",
+  "categories": ["climate.thermostats_heating"],
   "codeowners": ["@drcursor"],
   "config_flow": true,
   "documentation": "https://github.com/drcursor/hass_cta",

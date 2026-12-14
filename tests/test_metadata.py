@@ -10,12 +10,15 @@ COMP = ROOT / "custom_components" / "hass_cta"
 
 
 def test_manifest_and_hacs_json() -> None:
-    """Verify manifest.json and hacs.json required fields."""
+    """Verify manifest.json, brand assets, and hacs.json required fields."""
     manifest = json.loads((COMP / "manifest.json").read_text())
     assert manifest["domain"] == "hass_cta"
     assert manifest["config_flow"] is True
     assert manifest["iot_class"] == "local_polling"
+    assert manifest["categories"] == ["climate.thermostats_heating"]
     assert any(r.startswith("pymodbus") for r in manifest["requirements"])
+    assert (COMP / "brand" / "icon.png").is_file()
+    assert (COMP / "brand" / "logo.png").is_file()
 
     hacs = json.loads((ROOT / "hacs.json").read_text())
     assert hacs["name"] == "CTA Heat Pump"
