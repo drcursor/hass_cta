@@ -21,6 +21,18 @@ DEFAULT_MESSAGE_WAIT_MS = 150
 
 DISCONNECTED_TEMP_SENTINEL = -99.8
 
+HEATING_MODE_REGISTER = 1003
+HEATING_MODE_AUTO = 1
+HEATING_MODE_COMFORT = 2
+HEATING_MODE_REDUCED = 3
+HEATING_MODE_OFF = 4
+HEATING_MODE_OPTIONS: dict[str, int] = {
+    "Automatic": HEATING_MODE_AUTO,
+    "Comfort": HEATING_MODE_COMFORT,
+    "Reduced": HEATING_MODE_REDUCED,
+    "Off/Frost": HEATING_MODE_OFF,
+}
+
 DHW_MODE_REGISTER = 1013
 DHW_MODE_ON = 1
 DHW_MODE_OFF = 2
@@ -31,6 +43,10 @@ DHW_MODE_OPTIONS: dict[str, int] = {
     "Push": DHW_MODE_PUSH,
 }
 DHW_VALUE_TO_OPTION: dict[int, str] = {v: k for k, v in DHW_MODE_OPTIONS.items()}
+
+COOLING_MODE_REGISTER = 1063
+COOLING_MODE_OFF = 0
+COOLING_MODE_ON = 1
 
 
 class RegisterInputType(StrEnum):
@@ -96,6 +112,23 @@ class CtaSwitchDef:
         """Return True when the raw register value represents an active state."""
         allowed = self.on_values if self.on_values is not None else (self.command_on,)
         return value in allowed
+
+
+@dataclass(frozen=True, slots=True)
+class CtaSelectDef:
+    """Definition of a writable CTA Modbus mode selector."""
+
+    key: str
+    name: str
+    address: int
+    diag_key: str
+    options: dict[str, int]
+    icon: str | None = None
+
+    @property
+    def value_to_option(self) -> dict[int, str]:
+        """Return reverse mapping from register integer to option label."""
+        return {v: k for k, v in self.options.items()}
 
 
 INPUT_REGISTERS: tuple[CtaRegisterDef, ...] = (
@@ -342,8 +375,8 @@ INPUT_REGISTERS: tuple[CtaRegisterDef, ...] = (
 HOLDING_DIAGNOSTIC_REGISTERS: tuple[CtaRegisterDef, ...] = (
     CtaRegisterDef(
         key="heating_mode_raw",
-        name="Heating mode raw (reg 1000)",
-        address=1000,
+        name="Heating mode raw (reg 1003)",
+        address=HEATING_MODE_REGISTER,
         input_type=RegisterInputType.HOLDING,
         data_type=RegisterDataType.INT16,
         entity_category="diagnostic",
@@ -352,7 +385,7 @@ HOLDING_DIAGNOSTIC_REGISTERS: tuple[CtaRegisterDef, ...] = (
     CtaRegisterDef(
         key="dhw_mode_raw",
         name="DHW mode raw (reg 1013)",
-        address=1013,
+        address=DHW_MODE_REGISTER,
         input_type=RegisterInputType.HOLDING,
         data_type=RegisterDataType.INT16,
         entity_category="diagnostic",
@@ -360,8 +393,8 @@ HOLDING_DIAGNOSTIC_REGISTERS: tuple[CtaRegisterDef, ...] = (
     ),
     CtaRegisterDef(
         key="cooling_mode_raw",
-        name="Cooling mode raw (reg 1060)",
-        address=1060,
+        name="Cooling mode raw (reg 1063)",
+        address=COOLING_MODE_REGISTER,
         input_type=RegisterInputType.HOLDING,
         data_type=RegisterDataType.INT16,
         entity_category="diagnostic",
@@ -378,9 +411,10 @@ SWITCHES: tuple[CtaSwitchDef, ...] = (
     CtaSwitchDef(
         key="heating_enable",
         name="Heating",
-        address=1000,
-        command_on=1,
-        command_off=0,
+        address=HEATING_MODE_REGISTER,
+        command_on=HEATING_MODE_COMFORT,
+        command_off=HEATING_MODE_OFF,
+        on_values=(HEATING_MODE_AUTO, HEATING_MODE_COMFORT, HEATING_MODE_REDUCED),
         icon="mdi:radiator",
     ),
     CtaSwitchDef(
@@ -395,9 +429,28 @@ SWITCHES: tuple[CtaSwitchDef, ...] = (
     CtaSwitchDef(
         key="cooling_enable",
         name="Cooling",
-        address=1060,
-        command_on=1,
-        command_off=0,
+        address=COOLING_MODE_REGISTER,
+        command_on=COOLING_MODE_ON,
+        command_off=COOLING_MODE_OFF,
         icon="mdi:snowflake",
+    ),
+)
+
+SELECTS: tuple[CtaSelectDef, ...] = (
+    CtaSelectDef(
+        key="heating_mode",
+        name="Heating mode",
+        address=HEATING_MODE_REGISTER,
+        diag_key="heating_mode_raw",
+        options=HEATING_MODE_OPTIONS,
+        icon="mdi:radiator",
+    ),
+    CtaSelectDef(
+        key="dhw_mode",
+        name="Hot water mode",
+        address=DHW_MODE_REGISTER,
+        diag_key="dhw_mode_raw",
+        options=DHW_MODE_OPTIONS,
+        icon="mdi:water-boiler",
     ),
 )
