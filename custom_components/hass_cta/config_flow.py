@@ -15,6 +15,7 @@ from homeassistant.config_entries import (
 )
 from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PORT
 from homeassistant.core import callback
+from homeassistant.helpers import selector
 
 from .const import (
     CONF_MESSAGE_WAIT_MS,
@@ -34,17 +35,28 @@ from .modbus_client import CtaModbusClient, CtaModbusError
 _LOGGER = logging.getLogger(__name__)
 
 
+def _number_box(min_val: int, max_val: int) -> selector.NumberSelector:
+    return selector.NumberSelector(
+        selector.NumberSelectorConfig(
+            min=min_val,
+            max=max_val,
+            step=1,
+            mode=selector.NumberSelectorMode.BOX,
+        )
+    )
+
+
 def _user_schema(defaults: dict[str, Any] | None = None) -> vol.Schema:
     defaults = defaults or {}
     return vol.Schema(
         {
             vol.Required(CONF_HOST, default=defaults.get(CONF_HOST, "")): str,
             vol.Required(
-                CONF_PORT, default=defaults.get(CONF_PORT, DEFAULT_PORT)
-            ): vol.All(vol.Coerce(int), vol.Range(min=1, max=65535)),
+                CONF_PORT, default=int(defaults.get(CONF_PORT, DEFAULT_PORT))
+            ): _number_box(1, 65535),
             vol.Required(
-                CONF_SLAVE, default=defaults.get(CONF_SLAVE, DEFAULT_SLAVE)
-            ): vol.All(vol.Coerce(int), vol.Range(min=1, max=247)),
+                CONF_SLAVE, default=int(defaults.get(CONF_SLAVE, DEFAULT_SLAVE))
+            ): _number_box(1, 247),
             vol.Optional(
                 CONF_NAME, default=defaults.get(CONF_NAME, DEFAULT_NAME)
             ): str,
@@ -175,16 +187,16 @@ class CtaOptionsFlow(OptionsFlow):
             {
                 vol.Required(
                     CONF_SCAN_INTERVAL,
-                    default=opts.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
-                ): vol.All(vol.Coerce(int), vol.Range(min=5, max=3600)),
+                    default=int(opts.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)),
+                ): _number_box(5, 3600),
                 vol.Required(
                     CONF_TIMEOUT,
-                    default=opts.get(CONF_TIMEOUT, DEFAULT_TIMEOUT),
-                ): vol.All(vol.Coerce(int), vol.Range(min=1, max=30)),
+                    default=int(opts.get(CONF_TIMEOUT, DEFAULT_TIMEOUT)),
+                ): _number_box(1, 30),
                 vol.Required(
                     CONF_MESSAGE_WAIT_MS,
-                    default=opts.get(CONF_MESSAGE_WAIT_MS, DEFAULT_MESSAGE_WAIT_MS),
-                ): vol.All(vol.Coerce(int), vol.Range(min=0, max=2000)),
+                    default=int(opts.get(CONF_MESSAGE_WAIT_MS, DEFAULT_MESSAGE_WAIT_MS)),
+                ): _number_box(0, 2000),
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema)

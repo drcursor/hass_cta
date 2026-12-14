@@ -9,6 +9,12 @@
           "port": "Modbus TCP port",
           "slave": "Modbus slave / unit ID",
           "name": "Device name"
+        },
+        "data_description": {
+          "host": "Local IP address or hostname of the CTA heat pump controller.",
+          "port": "Standard Modbus TCP port is 502.",
+          "slave": "Standard Modbus slave / unit ID is 1.",
+          "name": "Friendly name shown for this heat pump in Home Assistant."
         }
       },
       "reconfigure": {
@@ -19,6 +25,12 @@
           "port": "Modbus TCP port",
           "slave": "Modbus slave / unit ID",
           "name": "Device name"
+        },
+        "data_description": {
+          "host": "Local IP address or hostname of the CTA heat pump controller.",
+          "port": "Standard Modbus TCP port is 502.",
+          "slave": "Standard Modbus slave / unit ID is 1.",
+          "name": "Friendly name shown for this heat pump in Home Assistant."
         }
       }
     },
