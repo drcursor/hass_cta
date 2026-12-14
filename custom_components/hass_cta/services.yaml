@@ -1,0 +1,90 @@
+read_register:
+  name: Read Modbus register
+  description: Read and decode a single input or holding register from the CTA heat pump.
+  fields:
+    entry_id:
+      name: Config entry ID
+      description: Optional config entry ID (only needed if multiple CTA heat pumps are configured).
+      selector:
+        text:
+    address:
+      name: Register address
+      description: Modbus register address (0-65535).
+      required: true
+      example: 1013
+      selector:
+        number:
+          min: 0
+          max: 65535
+          mode: box
+    input_type:
+      name: Register bank
+      default: holding
+      selector:
+        select:
+          options:
+            - holding
+            - input
+    data_type:
+      name: Data type
+      default: int16
+      selector:
+        select:
+          options:
+            - int16
+            - uint16
+            - int32
+            - uint32
+            - float32
+    swap_word:
+      name: Swap word
+      default: false
+      selector:
+        boolean:
+
+write_register:
+  name: Write Modbus holding register
+  description: Write a numeric value to a CTA Modbus holding register and refresh coordinator state.
+  fields:
+    entry_id:
+      name: Config entry ID
+      description: Optional config entry ID (only needed if multiple CTA heat pumps are configured).
+      selector:
+        text:
+    address:
+      name: Register address
+      description: Modbus holding register address (0-65535).
+      required: true
+      example: 1013
+      selector:
+        number:
+          min: 0
+          max: 65535
+          mode: box
+    value:
+      name: Value
+      description: Value to write to the holding register.
+      required: true
+      example: 1
+      selector:
+        number:
+          min: -32768
+          max: 2147483647
+          step: any
+          mode: box
+    data_type:
+      name: Data type
+      default: int16
+      selector:
+        select:
+          options:
+            - int16
+            - uint16
+            - int32
+            - uint32
+            - float32
+    swap_word:
+      name: Swap word
+      default: false
+      selector:
+        boolean:

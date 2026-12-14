@@ -1,0 +1,12 @@
+{
+  "domain": "hass_cta",
+  "name": "CTA Heat Pump",
+  "codeowners": ["@drcursor"],
+  "config_flow": true,
+  "documentation": "https://github.com/drcursor/hass_cta",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/drcursor/hass_cta/issues",
+  "requirements": ["pymodbus>=3.7.0"],
+  "version": "0.1.0"
+}

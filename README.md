@@ -1,0 +1,36 @@
+# CTA Heat Pump (`hass_cta`)
+
+Home Assistant custom integration for **CTA AG heat pumps** over local **Modbus TCP**, configured entirely through the Home Assistant GUI (no `configuration.yaml` editing required).
+
+## Features
+
+- **GUI setup & reconfiguration:** Configure host/IP, port (`502`), Modbus unit/slave ID (`1`), and polling options directly in **Settings → Devices & services**.
+- **Read telemetry (`sensor`):**
+  - Outdoor, heating flow/return, source entry/exit, DHW tank top, HC1/HC2 flow, and buffer temperatures (disconnected `-99.8 °C` sensors are reported as `unavailable` instead of bogus negative values).
+  - Active DHW and HC1 flow target setpoints.
+  - Compressor speed (`Hz`), electrical power (`kW`), and current (`A`).
+  - Lifetime thermal and electrical energy counters (`kWh`, `total_increasing` for Energy Dashboard) plus calculated lifetime efficiency (COP).
+  - Unit status, Heat pump FSM, and raw holding mode diagnostic registers (`1000`, `1013`, `1060`).
+- **Write control (`switch` & actions):**
+  - `switch`: Heating (`1000`), Hot water / DHW (`1013`), Cooling (`1060`).
+  - Actions `hass_cta.read_register` and `hass_cta.write_register` for reading or writing additional holding/input registers from automations or Developer Tools.
+
+## Installation
+
+### HACS (Custom Repository)
+
+1. Open **HACS → Integrations → ⋮ → Custom repositories**.
+2. Add `https://github.com/drcursor/hass_cta` with category **Integration**.
+3. Install **CTA Heat Pump** and restart Home Assistant.
+
+### Manual
+
+Copy `custom_components/hass_cta` into `<config>/custom_components/hass_cta` and restart Home Assistant.
+
+## Configuration (GUI)
+
+1. Go to **Settings → Devices & services → Add integration → CTA Heat Pump**.
+2. Enter your heat pump's **IP address / hostname**, **Modbus TCP port** (`502`), and **Slave / unit ID** (`1`).
+3. Use **Configure** on the integration card to adjust poll interval, request timeout, or inter-request pause, or **Reconfigure** to change the IP/port later.
+
+> **Note:** If you previously configured CTA registers manually under `modbus:` in `configuration.yaml`, remove or disable that YAML block before adding `hass_cta` so both do not poll the heat pump concurrently.

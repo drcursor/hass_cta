@@ -1,0 +1,46 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to CTA Heat Pump",
+        "description": "Enter the Modbus TCP connection details for your CTA heat pump.",
+        "data": {
+          "host": "IP address or hostname",
+          "port": "Modbus TCP port",
+          "slave": "Modbus slave / unit ID",
+          "name": "Device name"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure CTA Heat Pump",
+        "description": "Update the Modbus TCP connection details.",
+        "data": {
+          "host": "IP address or hostname",
+          "port": "Modbus TCP port",
+          "slave": "Modbus slave / unit ID",
+          "name": "Device name"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect or read register 2000 over Modbus TCP. Check IP, port 502, and that Modbus TCP is enabled on the controller.",
+      "unknown": "Unexpected error while connecting."
+    },
+    "abort": {
+      "already_configured": "This CTA heat pump (host, port, and slave ID) is already configured.",
+      "reconfigure_successful": "Reconfiguration succeeded."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "CTA Heat Pump Polling Options",
+        "data": {
+          "scan_interval": "Poll interval (seconds)",
+          "timeout": "Modbus request timeout (seconds)",
+          "message_wait_ms": "Pause between Modbus requests (ms)"
+        }
+      }
+    }
+  }
+}
