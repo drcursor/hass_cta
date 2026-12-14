@@ -9,7 +9,6 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -18,9 +17,8 @@ from .const import (
     ALL_POLL_REGISTERS,
     CtaRegisterDef,
     DISCONNECTED_TEMP_SENTINEL,
-    DOMAIN,
 )
-from .coordinator import CtaDataUpdateCoordinator
+from .coordinator import CtaDataUpdateCoordinator, build_device_info
 
 _DEVICE_CLASS_MAP: dict[str, SensorDeviceClass] = {
     "temperature": SensorDeviceClass.TEMPERATURE,
@@ -39,15 +37,6 @@ _ENTITY_CATEGORY_MAP: dict[str, EntityCategory] = {
     "diagnostic": EntityCategory.DIAGNOSTIC,
     "config": EntityCategory.CONFIG,
 }
-
-
-def _device_info(entry: CtaConfigEntry) -> DeviceInfo:
-    return DeviceInfo(
-        identifiers={(DOMAIN, entry.entry_id)},
-        name=entry.title,
-        manufacturer="CTA AG",
-        model="Modbus TCP Heat Pump",
-    )
 
 
 async def async_setup_entry(
@@ -80,7 +69,7 @@ class CtaRegisterSensor(CoordinatorEntity[CtaDataUpdateCoordinator], SensorEntit
         self._reg = reg
         self._attr_unique_id = f"{entry.entry_id}_{reg.key}"
         self._attr_name = reg.name
-        self._attr_device_info = _device_info(entry)
+        self._attr_device_info = build_device_info(entry)
         self._attr_native_unit_of_measurement = reg.unit
         self._attr_entity_registry_enabled_default = reg.enabled_default
         if reg.precision is not None:
@@ -129,7 +118,7 @@ class CtaLifetimeEfficiencySensor(
         """Initialize the lifetime efficiency sensor."""
         super().__init__(coordinator)
         self._attr_unique_id = f"{entry.entry_id}_lifetime_efficiency"
-        self._attr_device_info = _device_info(entry)
+        self._attr_device_info = build_device_info(entry)
 
     @property
     def native_value(self) -> float | None:

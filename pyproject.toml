@@ -1,6 +1,6 @@
 [project]
 name = "hass_cta"
-version = "0.1.0"
+version = "0.2.0"
 description = "Home Assistant custom integration for CTA heat pumps over Modbus TCP"
 readme = "README.md"
 license = { text = "MIT" }

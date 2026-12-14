@@ -8,6 +8,11 @@ import pytest
 
 from hass_cta.const import (
     ALL_POLL_REGISTERS,
+    DHW_MODE_OFF,
+    DHW_MODE_ON,
+    DHW_MODE_OPTIONS,
+    DHW_MODE_PUSH,
+    DHW_VALUE_TO_OPTION,
     RegisterDataType,
     SWITCHES,
 )
@@ -62,3 +67,20 @@ def test_register_keys_unique() -> None:
     assert len(reg_keys) == len(set(reg_keys))
     sw_keys = [s.key for s in SWITCHES]
     assert len(sw_keys) == len(set(sw_keys))
+
+
+def test_dhw_switch_and_mode_mapping() -> None:
+    """DHW switch counts both On (1) and Push (3) as active; select mapping matches."""
+    dhw = next(s for s in SWITCHES if s.key == "dhw_enable")
+    heating = next(s for s in SWITCHES if s.key == "heating_enable")
+
+    assert dhw.is_active(DHW_MODE_ON) is True
+    assert dhw.is_active(DHW_MODE_PUSH) is True
+    assert dhw.is_active(DHW_MODE_OFF) is False
+
+    assert heating.is_active(1) is True
+    assert heating.is_active(3) is False
+    assert heating.is_active(0) is False
+
+    assert DHW_MODE_OPTIONS == {"On": 1, "Off": 2, "Push": 3}
+    assert DHW_VALUE_TO_OPTION == {1: "On", 2: "Off", 3: "Push"}

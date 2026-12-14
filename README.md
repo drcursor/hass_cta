@@ -11,8 +11,10 @@ Home Assistant custom integration for **CTA AG heat pumps** over local **Modbus 
   - Compressor speed (`Hz`), electrical power (`kW`), and current (`A`).
   - Lifetime thermal and electrical energy counters (`kWh`, `total_increasing` for Energy Dashboard) plus calculated lifetime efficiency (COP).
   - Unit status, Heat pump FSM, and raw holding mode diagnostic registers (`1000`, `1013`, `1060`).
-- **Write control (`switch` & actions):**
-  - `switch`: Heating (`1000`), Hot water / DHW (`1013`), Cooling (`1060`).
+- **Write control (`switch`, `select`, `button` & actions):**
+  - `switch`: Heating (`1000`), Hot water / DHW (`1013`, active for both `On` and `Push`), Cooling (`1060`).
+  - `select`: **Hot water mode** (`1013`: `On` = `1`, `Off` = `2`, `Push` = `3`).
+  - `button`: **Hot water push** (triggers one-time immediate DHW `Push` by writing `3` to `1013`).
   - Actions `hass_cta.read_register` and `hass_cta.write_register` for reading or writing additional holding/input registers from automations or Developer Tools.
 
 ## Installation

@@ -6,13 +6,26 @@ from datetime import timedelta
 import logging
 from typing import Any
 
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .const import DOMAIN
+from .const import DOMAIN, RegisterDataType
 from .modbus_client import CtaModbusClient, CtaModbusError
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def build_device_info(entry: ConfigEntry) -> DeviceInfo:
+    """Return shared DeviceInfo for all CTA Heat Pump entities."""
+    return DeviceInfo(
+        identifiers={(DOMAIN, entry.entry_id)},
+        name=entry.title,
+        manufacturer="CTA AG",
+        model="Modbus TCP Heat Pump",
+    )
 
 
 class CtaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
@@ -40,3 +53,15 @@ class CtaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             return await self.client.read_all()
         except CtaModbusError as err:
             raise UpdateFailed(f"Error communicating with CTA heat pump: {err}") from err
+
+    async def async_write_holding_int16(self, address: int, value: int) -> None:
+        """Write an int16 holding register and trigger an immediate refresh."""
+        try:
+            await self.client.write_register(
+                address=address,
+                value=value,
+                data_type=RegisterDataType.INT16,
+            )
+        except CtaModbusError as err:
+            raise HomeAssistantError(str(err)) from err
+        await self.async_request_refresh()

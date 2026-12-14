@@ -21,6 +21,17 @@ DEFAULT_MESSAGE_WAIT_MS = 150
 
 DISCONNECTED_TEMP_SENTINEL = -99.8
 
+DHW_MODE_REGISTER = 1013
+DHW_MODE_ON = 1
+DHW_MODE_OFF = 2
+DHW_MODE_PUSH = 3
+DHW_MODE_OPTIONS: dict[str, int] = {
+    "On": DHW_MODE_ON,
+    "Off": DHW_MODE_OFF,
+    "Push": DHW_MODE_PUSH,
+}
+DHW_VALUE_TO_OPTION: dict[int, str] = {v: k for k, v in DHW_MODE_OPTIONS.items()}
+
 
 class RegisterInputType(StrEnum):
     """Modbus register bank."""
@@ -78,7 +89,13 @@ class CtaSwitchDef:
     address: int
     command_on: int
     command_off: int
+    on_values: tuple[int, ...] | None = None
     icon: str | None = "mdi:toggle-switch"
+
+    def is_active(self, value: int) -> bool:
+        """Return True when the raw register value represents an active state."""
+        allowed = self.on_values if self.on_values is not None else (self.command_on,)
+        return value in allowed
 
 
 INPUT_REGISTERS: tuple[CtaRegisterDef, ...] = (
@@ -369,9 +386,10 @@ SWITCHES: tuple[CtaSwitchDef, ...] = (
     CtaSwitchDef(
         key="dhw_enable",
         name="Hot water (DHW)",
-        address=1013,
-        command_on=1,
-        command_off=2,
+        address=DHW_MODE_REGISTER,
+        command_on=DHW_MODE_ON,
+        command_off=DHW_MODE_OFF,
+        on_values=(DHW_MODE_ON, DHW_MODE_PUSH),
         icon="mdi:water-boiler",
     ),
     CtaSwitchDef(

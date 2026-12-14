@@ -29,7 +29,12 @@ from .const import (
 from .coordinator import CtaDataUpdateCoordinator
 from .modbus_client import CtaModbusClient, CtaModbusError
 
-PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.SWITCH]
+PLATFORMS: list[Platform] = [
+    Platform.SENSOR,
+    Platform.SWITCH,
+    Platform.SELECT,
+    Platform.BUTTON,
+]
 
 type CtaConfigEntry = ConfigEntry[CtaDataUpdateCoordinator]
 
