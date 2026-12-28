@@ -11,7 +11,7 @@ from homeassistant.config_entries import (
     ConfigEntry,
     ConfigFlow,
     ConfigFlowResult,
-    OptionsFlow,
+    OptionsFlowWithReload,
 )
 from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PORT
 from homeassistant.core import callback
@@ -172,7 +172,7 @@ class CtaConfigFlow(ConfigFlow, domain=DOMAIN):
         return CtaOptionsFlow()
 
 
-class CtaOptionsFlow(OptionsFlow):
+class CtaOptionsFlow(OptionsFlowWithReload):
     """Handle polling and timing options in the GUI."""
 
     async def async_step_init(
